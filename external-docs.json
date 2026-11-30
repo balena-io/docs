@@ -15,7 +15,7 @@
     {
       "id": "balena-supervisor",
       "repo": "balena-os/balena-supervisor",
-      "ref": "v20.0.11",
+      "ref": "v20.0.12",
       "files": [
         {
           "source": "docs/API.md",
