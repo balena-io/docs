@@ -313,6 +313,8 @@
     * [Release](reference/api/resources/release.md "Release")
     * [Release tag](reference/api/resources/release_tag.md "Release tag")
     * [Service](reference/api/resources/service.md "Service")
+    * [Service Agreement](reference/api/resources/service_agreement.md "Service Agreement")
+    * [Service Agreement Acceptance](reference/api/resources/service_agreement_acceptance.md "Service Agreement Acceptance")
     * [Service install](reference/api/resources/service_install.md "Service install")
     * [SSH key](reference/api/resources/user__has__public_key.md "SSH key")
     * [Team](reference/api/resources/team.md "Team")

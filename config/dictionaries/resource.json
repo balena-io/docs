@@ -911,7 +911,9 @@
       "company_name",
       "website",
       "industry",
-      "billing_account_code"
+      "billing_account_code",
+      "should_accept__service_agreement",
+      "accepted_current__service_agreement"
     ],
     "examples": [
       {
@@ -945,6 +947,23 @@
         "method": "GET",
         "endpoint": "/v7/organization(handle='<HANDLE>')",
         "filters": "?\\$expand=application(\\$expand=owns__device)"
+      },
+      {
+        "id": "org-service-agreement-status",
+        "summary": "Get the service agreement status of an organization",
+        "description": "",
+        "method": "GET",
+        "endpoint": "/v7/organization(handle='<HANDLE>')",
+        "filters": "?\\$expand=should_accept__service_agreement(\\$select=id,was_published_on__date),accepted_current__service_agreement(\\$select=id,was_published_on__date)"
+      },
+      {
+        "id": "create-org-accepting-service-agreement",
+        "summary": "Create an organization and accept the current service agreement",
+        "description": "Set accepted_current__service_agreement to the ID of the current service agreement. You can find it by using the \"Get the latest service agreement\" example of the Service Agreement resource, or from the should_accept__service_agreement field of an existing organization that has not yet accepted it. Providing any other than the current service agreement will result in a 400 error. Note: Creating an organization and accepting a service agreement requires authenticating with a user session token (JWT). It does not work with API keys, which will result in a 401 error.",
+        "method": "POST",
+        "endpoint": "/v7/organization",
+        "filters": "",
+        "data": "{\n    \"name\": \"<NAME>\",\n    \"accepted_current__service_agreement\": <SERVICE_AGREEMENT_ID>\n}"
       }
     ]
   },
@@ -967,6 +986,66 @@
         "method": "GET",
         "endpoint": "/v7/organization_membership",
         "filters": ""
+      }
+    ]
+  },
+  {
+    "id": "service_agreement",
+    "name": "Service Agreement",
+    "fields": [
+      "id",
+      "created_at",
+      "was_published_on__date",
+      "is_required_for_existing_organizations_after__date",
+      "attachment"
+    ],
+    "examples": [
+      {
+        "id": "get-latest-service-agreement",
+        "summary": "Get the latest service agreement",
+        "description": "",
+        "method": "GET",
+        "endpoint": "/v7/service_agreement",
+        "filters": "?\\$top=1&\\$select=id,was_published_on__date,attachment&\\$filter=was_published_on__date%20le%20now()&\\$orderby=was_published_on__date%20desc"
+      },
+      {
+        "id": "get-all-service-agreements",
+        "summary": "Get all service agreements",
+        "description": "",
+        "method": "GET",
+        "endpoint": "/v7/service_agreement",
+        "filters": "?\\$select=id,was_published_on__date,attachment&\\$orderby=was_published_on__date%20desc"
+      }
+    ]
+  },
+  {
+    "id": "service_agreement_acceptance",
+    "name": "Service Agreement Acceptance",
+    "fields": [
+      "id",
+      "created_at",
+      "organization",
+      "accepted__service_agreement",
+      "was_accepted_on__date",
+      "was_accepted_by__user"
+    ],
+    "examples": [
+      {
+        "id": "get-org-service-agreement-acceptances",
+        "summary": "Get all service agreements accepted by an organization",
+        "description": "",
+        "method": "GET",
+        "endpoint": "/v7/service_agreement_acceptance",
+        "filters": "?\\$filter=organization%20eq%20<ORGANIZATION_ID>"
+      },
+      {
+        "id": "accept-service-agreement",
+        "summary": "Accept the current service agreement for an existing organization",
+        "description": "To find the SERVICE_AGREEMENT_ID use the \"Get the latest service agreement\" example of the Service Agreement resource, or the should_accept__service_agreement field of the organization. Note: Accepting a service agreement requires authenticating with a user session token (JWT). It does not work with API keys, which will result in a 401 error.",
+        "method": "POST",
+        "endpoint": "/v7/service_agreement_acceptance",
+        "filters": "",
+        "data": "{\n    \"organization\": <ORGANIZATION_ID>,\n    \"accepted__service_agreement\": <SERVICE_AGREEMENT_ID>\n}"
       }
     ]
   },
