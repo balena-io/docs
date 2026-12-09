@@ -1,7 +1,12 @@
 [
   {
     "id": "latest",
-    "name": "v25.3.3 latest",
+    "name": "v26.0.0 latest",
+    "version": "v26.0.0"
+  },
+  {
+    "id": "v25.3.3",
+    "name": "v25.3.3",
     "version": "v25.3.3"
   },
   {
