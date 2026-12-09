@@ -95,7 +95,7 @@ Check the link for more examples and other Python libraries that provide locking
 
 The update lock can be overridden in case you need to force an update, for instance, if your app has hung in a critical section.
 
-The recommended way to do this is to use the 'Override the update lock ...' toggle in the [Fleet or Device Configuration](https://github.com/balena-io/docs/blob/main/pages/learn/manage/configuration/README.md#managing-device-configuration-variables) page. Go to the configuration page of the device or fleet, locate the 'Override the update lock ...' item from the list, click the activate button, and set the toggle to enabled. After disabling the toggle, update locks may be set again and will be respected.
+The recommended way to do this is to use the 'Override the update lock ...' toggle in the [Fleet or Device Configuration](https://github.com/balena-io/docs/blob/main/pages/learn/manage/configuration.md#device-configuration-management) page. Go to the configuration page of the device or fleet, locate the 'Override the update lock ...' item from the list, click the activate button, and set the toggle to enabled. After disabling the toggle, update locks may be set again and will be respected.
 
 Also, you can programatically override locks one time by querying the `/v1/update` endpoint of the [Supervisor HTTP API](https://github.com/balena-io/docs/blob/main/pages/reference/supervisor/supervisor-api/README.md), with `{ "force": true }` as body. Note that this will not set the lock override config var.
 
