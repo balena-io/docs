@@ -315,6 +315,10 @@ components:
           description: Type information not available yet
         billing_account_code:
           description: Type information not available yet
+        should_accept__service_agreement:
+          description: Type information not available yet
+        accepted_current__service_agreement:
+          description: Type information not available yet
     organization_membership:
       type: object
       title: Organization Membership Model
@@ -408,6 +412,36 @@ components:
         application:
           description: Type information not available yet
         service_name:
+          description: Type information not available yet
+    service_agreement:
+      type: object
+      title: Service Agreement Model
+      properties:
+        id:
+          description: Type information not available yet
+        created_at:
+          description: Type information not available yet
+        was_published_on__date:
+          description: Type information not available yet
+        is_required_for_existing_organizations_after__date:
+          description: Type information not available yet
+        attachment:
+          description: Type information not available yet
+    service_agreement_acceptance:
+      type: object
+      title: Service Agreement Acceptance Model
+      properties:
+        id:
+          description: Type information not available yet
+        created_at:
+          description: Type information not available yet
+        organization:
+          description: Type information not available yet
+        accepted__service_agreement:
+          description: Type information not available yet
+        was_accepted_on__date:
+          description: Type information not available yet
+        was_accepted_by__user:
           description: Type information not available yet
     service_install:
       type: object
@@ -1074,9 +1108,15 @@ paths:
         | `website` |
         | `industry` |
         | `billing_account_code` |
+        | `should_accept__service_agreement` |
+        | `accepted_current__service_agreement` |
 
 
         ---
+    post:
+      tags:
+        - Organization
+      description: ''
   /v7/organization(<ID>):
     get:
       tags:
@@ -1203,6 +1243,45 @@ paths:
 
 
         ---
+  /v7/service_agreement:
+    get:
+      tags:
+        - Service Agreement
+      description: |-
+        ## Service Agreement Resource Fields
+
+        | Field |
+        | :--- |
+        | `id` |
+        | `created_at` |
+        | `was_published_on__date` |
+        | `is_required_for_existing_organizations_after__date` |
+        | `attachment` |
+
+
+        ---
+  /v7/service_agreement_acceptance:
+    get:
+      tags:
+        - Service Agreement Acceptance
+      description: |-
+        ## Service Agreement Acceptance Resource Fields
+
+        | Field |
+        | :--- |
+        | `id` |
+        | `created_at` |
+        | `organization` |
+        | `accepted__service_agreement` |
+        | `was_accepted_on__date` |
+        | `was_accepted_by__user` |
+
+
+        ---
+    post:
+      tags:
+        - Service Agreement Acceptance
+      description: ''
   /v7/service_install:
     get:
       tags:
