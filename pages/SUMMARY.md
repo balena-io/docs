@@ -335,7 +335,7 @@
             spec: balena-api
       ```
 * [Balena CLI](reference/balena-cli/README.md)
-  * [v26.0.3 (latest)](external-docs/balena-cli/latest.md)
+  * [v26.1.1 (latest)](external-docs/balena-cli/latest.md)
   * [v25.3.3](external-docs/balena-cli/v25.3.3.md)
   * [v24.1.4](external-docs/balena-cli/v24.1.4.md)
   * [v23.2.32](external-docs/balena-cli/v23.2.32.md)
