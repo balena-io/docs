@@ -56,7 +56,7 @@
     {
       "id": "balena-sdk-docs",
       "repo": "balena-io/balena-sdk",
-      "ref": "v23.3.2",
+      "ref": "v23.4.0",
       "file": "docs/",
       "fallback": "DOCUMENTATION.md",
       "targetDir": "pages/external-docs/sdk/node-sdk",
