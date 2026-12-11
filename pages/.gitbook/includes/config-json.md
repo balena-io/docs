@@ -41,6 +41,10 @@ The behavior of balenaOS can be configured by setting the following keys in the 
 "balenaRootCA": "4oCU4oCTQkVHSU4gQ0VSVElGSUNBVEXigJTi..."
 ```
 
+{% hint style="info" %}
+If you set this configuration while using the `io.balena.features.ca-certificates` [feature label](../../reference/supervisor/docker-compose.md), any containers carrying the label will need to be restarted in order to use the updated host certificates.
+{% endhint %}
+
 ### developmentMode
 
 To enable development mode at runtime:
