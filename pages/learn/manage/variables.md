@@ -83,6 +83,6 @@ The balena CLI and SDKs all include methods to easily read, add or update variab
 {% endtab %}
 
 {% tab title="CLI" %}
-[Environment reference](../../external-docs/balena-cli/latest.md#env-list)
+[Environment reference](../../external-docs/balena-cli/v25.3.3.md#env-list)
 {% endtab %}
 {% endtabs %}

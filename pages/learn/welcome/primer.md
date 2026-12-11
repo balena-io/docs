@@ -31,7 +31,7 @@ First, the device connects to the network and performs its early provisioning, w
 
 ## Code deployment
 
-`balena push` is the recommended method for deployment and [development](../develop/local-mode.md) on the balenaCloud platform. To use `balena push` you need to first [install the balena CLI](../../external-docs/balena-cli/latest.md#installation) and ensure you are logged in to your account with `balena login`.
+`balena push` is the recommended method for deployment and [development](../develop/local-mode.md) on the balenaCloud platform. To use `balena push` you need to first [install the balena CLI](../../external-docs/balena-cli/v25.3.3.md#installation) and ensure you are logged in to your account with `balena login`.
 
 <figure><img src="../../.gitbook/assets/balena-push.webp" alt=""><figcaption></figcaption></figure>
 
@@ -59,4 +59,4 @@ As the downloads proceed, you can watch the progress in the balena dashboard. Yo
 
 Once your services are up and running, you can use the dashboard to monitor and interact with them. Messages from the device supervisor, as well as anything written by your services to `stdout` and `stderr`, will appear in the _Logs_ window, which can be filtered by service. Our built-in [web terminal](../manage/ssh-access.md) allows you to SSH into any running services, as well as the underlying host OS.
 
-Much of the device, service, and fleet information provided by the dashboard is managed through the [balena API](../../reference/api/), and can also be viewed and modified using the [CLI](../../external-docs/balena-cli/latest.md) or the [Node.js](../../external-docs/sdk/node-sdk/latest/) and [Python](../../external-docs/sdk/python-sdk/latest.md) SDKs. Balena has been designed so users can build rich experiences, combining device-level data provided by balena with higher-level fleet-specific data that lives in other data domains.
+Much of the device, service, and fleet information provided by the dashboard is managed through the [balena API](../../reference/api/), and can also be viewed and modified using the [CLI](../../external-docs/balena-cli/v25.3.3.md) or the [Node.js](../../external-docs/sdk/node-sdk/latest/) and [Python](../../external-docs/sdk/python-sdk/latest.md) SDKs. Balena has been designed so users can build rich experiences, combining device-level data provided by balena with higher-level fleet-specific data that lives in other data domains.

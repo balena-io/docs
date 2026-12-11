@@ -63,7 +63,7 @@ When a balenaOS image is downloaded from the balenaCloud dashboard, it contains 
 
 Images downloaded via the CLI (using `os download`), via [balena.io/os](https://www.balena.io/os), or [manually built via Yocto](https://www.balena.io/os/docs/custom-build/#Bake-your-own-Image) are the same balenaOS images as those downloaded from balenaCloud but are unconfigured, and will not connect to the balenaCloud servers, but still make use of the Supervisor to keep the containers running. This version of balenaOS is meant as an excellent way to get started with Docker containers on embedded systems, and you can read more about this at [balena.io/os](https://www.balena.io/os).
 
-Should you wish to add an unconfigured device to your balenaCloud fleet, you may migrate it using the interactive `balena join` [CLI command](../../external-docs/balena-cli/latest.md#join) or update the `config.json` of an unconfigured device with a configuration file downloaded from the _Add device_ page of the balenaCloud dashboard.
+Should you wish to add an unconfigured device to your balenaCloud fleet, you may migrate it using the interactive `balena join` [CLI command](../../external-docs/balena-cli/v25.3.3.md#join) or update the `config.json` of an unconfigured device with a configuration file downloaded from the _Add device_ page of the balenaCloud dashboard.
 
 ## BalenaOS Components
 

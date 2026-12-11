@@ -159,7 +159,7 @@ Available target devices are:
 
 <summary>How do I set this configuration in my balenaOS image?</summary>
 
-1. Make sure you have [jq](https://jqlang.org/download/) and the [balena CLI](../../../../external-docs/balena-cli/latest.md) installed on your host/development PC. You can obtain it from [here](https://github.com/balena-io/balena-cli/blob/master/INSTALL.md).
+1. Make sure you have [jq](https://jqlang.org/download/) and the [balena CLI](../../../../external-docs/balena-cli/v25.3.3.md) installed on your host/development PC. You can obtain it from [here](https://github.com/balena-io/balena-cli/blob/master/INSTALL.md).
 2. Download the balenaOS image from the balenaCloud dashboard or use the balena CLI to obtain one.
 
 ```shell

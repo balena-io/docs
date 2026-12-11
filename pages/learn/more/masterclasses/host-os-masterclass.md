@@ -1,20 +1,20 @@
 # BalenaOS Masterclass
 
-- **Masterclass Type:** Core
-- **Maximum Expected Time To Complete:** 60 minutes
+* **Masterclass Type:** Core
+* **Maximum Expected Time To Complete:** 60 minutes
 
 ## Introduction
 
 This masterclass covers some common things that are quite often asked about balenaOS, for example:
 
-- Filesystem layout and mount points
-- Systemd services and journalctl
-- Finding free disk space
-- config.json (including a better way to edit at runtime)
-- Editing balenaOS files (conf/systemd services) at runtime
-- Making NetworkManager logs more verbose in several different ways
-- Time/NTP/Chrony
-- Some dbus examples
+* Filesystem layout and mount points
+* Systemd services and journalctl
+* Finding free disk space
+* config.json (including a better way to edit at runtime)
+* Editing balenaOS files (conf/systemd services) at runtime
+* Making NetworkManager logs more verbose in several different ways
+* Time/NTP/Chrony
+* Some dbus examples
 
 ## Hardware and Software Requirements
 
@@ -38,12 +38,12 @@ _Unless explicitly stated, SSH access means accessing the host balenaOS and not 
 
 balenaOS uses a specific filesystem layout. There are 6 partitions:
 
-- `resin-boot`: Contains the boot files
-- `resin-rootA`: balenaOS root filesystem A (read-only at runtime)
-- `resin-rootB`: balenaOS root filesystem B (read-only at runtime)
-- `resin-state`: read-write configuration files (read-write at runtime)
-- _empty alignment block that might look like partition_
-- `resin-data`: balenaEngine(docker) storage partition that has the supervisor and application containers.
+* `resin-boot`: Contains the boot files
+* `resin-rootA`: balenaOS root filesystem A (read-only at runtime)
+* `resin-rootB`: balenaOS root filesystem B (read-only at runtime)
+* `resin-state`: read-write configuration files (read-write at runtime)
+* _empty alignment block that might look like partition_
+* `resin-data`: balenaEngine(docker) storage partition that has the supervisor and application containers.
 
 #### 1.1 The State Partition
 
@@ -106,8 +106,8 @@ The `MOUNTPOINT` column above is where you can see specific files in various par
 
 We have two copies of the root filesystem. One is active and running, and the other is for the hostOS update.
 
-- `/mnt/sysroot/active` points to which partition is currently active, and balenaOS is running from
-- `/mnt/sysroot/inactive` points to which partition will get the update if we update the OS
+* `/mnt/sysroot/active` points to which partition is currently active, and balenaOS is running from
+* `/mnt/sysroot/inactive` points to which partition will get the update if we update the OS
 
 If you want to check the partition labels such as `resin-boot`, `resin-rootA` check `/dev/disk/by-label/`:
 
@@ -129,9 +129,8 @@ People familiar with Linux but not balenaOS will naturally look for `boot` or `/
 
 But I want to know more:
 
-- `/resin-boot`: is a copy of the boot files that end up in the boot partition. The real currently running boot files are in `/mnt/boot`. These copies are part of the OS package and used to update the boot partition during a hostOS Update.
-
-- `/boot`: These are just the containers copy. The real boot files from bootloaders perspective are in `/mnt/sysroot/active/current/boot`.
+* `/resin-boot`: is a copy of the boot files that end up in the boot partition. The real currently running boot files are in `/mnt/boot`. These copies are part of the OS package and used to update the boot partition during a hostOS Update.
+* `/boot`: These are just the containers copy. The real boot files from bootloaders perspective are in `/mnt/sysroot/active/current/boot`.
 
 ### 2. systemd Services
 
@@ -139,18 +138,18 @@ We use `systemd` as the init system in balenaOS. There are various `systemd` ser
 
 #### 2.1 Key systemd Services and Descriptions
 
-- `chronyd.service` : A daemon that manages time in the OS via NTP
-- `NetworkManager.service` : A daemon that manages network connections
-- `ModemManager.service` : A daemon that manages 2g/3g/4g modems connections
-- `balena.service` Runs the balenaEngine(docker) daemon on the device
-- `balena-supervisor.service` : Runs the balena-supervisor container
-- `openvpn.service`: openVPN daemon to connect with balenaCloud VPN
+* `chronyd.service` : A daemon that manages time in the OS via NTP
+* `NetworkManager.service` : A daemon that manages network connections
+* `ModemManager.service` : A daemon that manages 2g/3g/4g modems connections
+* `balena.service` Runs the balenaEngine(docker) daemon on the device
+* `balena-supervisor.service` : Runs the balena-supervisor container
+* `openvpn.service`: openVPN daemon to connect with balenaCloud VPN
 
 Other services that are not as commonly asked about:
 
-- `avahi-daemon.service`: avahi advertises network services on the local network
-- `plymouth*.service`: daemon that manages the balenaOS logo on the screen when booted (splash screen)
-- `*getty*.service`: provides a login shell over serial/HDMI, with username: `root`
+* `avahi-daemon.service`: avahi advertises network services on the local network
+* `plymouth*.service`: daemon that manages the balenaOS logo on the screen when booted (splash screen)
+* `*getty*.service`: provides a login shell over serial/HDMI, with username: `root`
 
 #### 2.2 Checking the State of a Device and/or Services
 
@@ -288,8 +287,8 @@ root@123123:~# df -h | grep mnt
 root@123123:~#
 ```
 
-- `-h`: human readable
-- `| grep mnt`: only interested in real partitions and not the virtual file systems
+* `-h`: human readable
+* `| grep mnt`: only interested in real partitions and not the virtual file systems
 
 ### 5. NetworkManager
 
@@ -297,18 +296,18 @@ root@123123:~#
 
 Lets use `nmcli` to connect a device to a WiFI network:
 
-- Syntax: `nmcli device wifi connect SSID password 'PASSWORD'`
-- Example: `nmcli device wifi connect AndroidAP_1234 password 'nopassword'`
+* Syntax: `nmcli device wifi connect SSID password 'PASSWORD'`
+* Example: `nmcli device wifi connect AndroidAP_1234 password 'nopassword'`
 
 #### 5.2 Making NetworkManager Logs more Verbose in Four ways
 
-##### 5.2.1 At runtime from HostOS
+**5.2.1 At runtime from HostOS**
 
 `nmcli` supports changing the NetworkManager daemon log level at run time.
 
 `nmcli general logging level DEBUG domain ALL`
 
-##### 5.2.2 Via dbus from Inside a Container
+**5.2.2 Via dbus from Inside a Container**
 
 Start a container that has the dbus socket inside it.
 
@@ -330,25 +329,25 @@ Nov 05 13:10:00 123123 systemd[1]: systemd-journald.service: Got notification me
 Nov 05 13:10:00 123123 NetworkManager[608]: <info>  [1572959400.8962] manager: logging: level 'DEBUG' domains 'PLATFORM,RFKILL,ETHER,WIFI,BT,MB,DHCP4,DHCP6,PPP,WIFI_SCAN,IP4,IP6,AUTOIP4,DNS,VPN,SHARING,SUPPLICANT,AGENTS,SETTINGS,SUSPEND,CORE,DEVICE,OLPC,INFINIBAND,FIREWALL,ADSL,BOND,VLAN,BRIDGE,DBUS_PROPS,TEAM,CONCHECK,DCB,DISPATCH,AUDIT,SYSTEMD,VPN_PLUGIN:INFO,PROXY'
 ```
 
-##### 5.2.3 Editing OS Config Files to Persist on Reboot
+**5.2.3 Editing OS Config Files to Persist on Reboot**
 
-- Remount the OS as read-write `mount -o remount,rw /`
-- Edit `vi /etc/NetworkManager/NetworkManager.conf`
-- Add the following at the end:
+* Remount the OS as read-write `mount -o remount,rw /`
+* Edit `vi /etc/NetworkManager/NetworkManager.conf`
+* Add the following at the end:
 
 ```shell
 [logging]
 level=DEBUG
 ```
 
-- Restart NM service:
+* Restart NM service:
 
 ```shell
 systemctl daemon-reload
 systemctl restart NetworkManager
 ```
 
-##### 5.2.4 Editing the systemd service and pass flags
+**5.2.4 Editing the systemd service and pass flags**
 
 Check the system service status to see the service file:
 
@@ -362,10 +361,10 @@ root@123123:~# systemctl status Netwo*
 
 Now edit either the Loaded file or the Drop-in file, depending on where `ExecStart=` is located. If `ExecStart=` exists in Drop-In: file, it will take precedence.
 
-- Edit `/lib/systemd/system/NetworkManager.service` using `vi`
-- Find the `ExecStart=` line
-- Append `--log-level=INFO`
-- Restart NM service:
+* Edit `/lib/systemd/system/NetworkManager.service` using `vi`
+* Find the `ExecStart=` line
+* Append `--log-level=INFO`
+* Restart NM service:
 
 ```shell
 systemctl daemon-reload
@@ -423,7 +422,7 @@ root@123123:~# jq .deviceType /mnt/boot/config.json
 root@123123:~#
 ```
 
-Edits to `config.json` should not generally be needed. Changing various options in the balenaCloud dashboard results in the supervisor safely editing `config.json` and restarting the specific service that consumes the specific options. Editing by hand manually is an [advanced topic](#advanced-editing-configjson-by-hand) discussed later.
+Edits to `config.json` should not generally be needed. Changing various options in the balenaCloud dashboard results in the supervisor safely editing `config.json` and restarting the specific service that consumes the specific options. Editing by hand manually is an [advanced topic](host-os-masterclass.md#advanced-editing-configjson-by-hand) discussed later.
 
 ### 7. Editing the Core OS Files at Runtime
 
@@ -431,7 +430,7 @@ balenaOS root filesystem is read-only by default for more robustness. But editin
 
 We can switch to read-write mode using the following command and then you can edit the files:
 
-- `mount -o remount,rw /`
+* `mount -o remount,rw /`
 
 ### 8. Viewing Kernel Messages
 
@@ -628,19 +627,19 @@ root@48fa6fc4bacb:/#
 
 In this masterclass, you've learned some balenaOS fundamentals. You should now be able to:
 
-- Explain the balenaOS filesystem and partition layout
-- Identify running `systemd` services
-- Use `journalctl` to explorer logs from running `systemd` services
-- Determine free disk space on a device
-- Work with the Network Manager service and increase the logging verbosity
-- Explore the `config.json` file
-- Run balenaOS on a laptop using docker
+* Explain the balenaOS filesystem and partition layout
+* Identify running `systemd` services
+* Use `journalctl` to explorer logs from running `systemd` services
+* Determine free disk space on a device
+* Work with the Network Manager service and increase the logging verbosity
+* Explore the `config.json` file
+* Run balenaOS on a laptop using docker
 
 ### Not Covered in this Masterclass
 
-- Error is out of space.
-- Running out of inodes. (not inotify) `df -hi`
-- `initramfs` and `mobynit`
+* Error is out of space.
+* Running out of inodes. (not inotify) `df -hi`
+* `initramfs` and `mobynit`
 
 ## References
 

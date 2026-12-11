@@ -15,7 +15,7 @@ To get started with the balena CLI, check out our [balena CLI masterclass](../mo
 
 ### Overview
 
-`balena push` is the recommended method for deployment and [development](../develop/local-mode.md) on the balenaCloud platform. To use `balena push`you need to first [install the balena CLI](../../external-docs/balena-cli/latest.md#installation) and ensure you are logged in to your account with`balena login`.
+`balena push` is the recommended method for deployment and [development](../develop/local-mode.md) on the balenaCloud platform. To use `balena push`you need to first [install the balena CLI](../../external-docs/balena-cli/v25.3.3.md#installation) and ensure you are logged in to your account with`balena login`.
 
 When you run the `balena push <APP_NAME or DEVICE_IP>` command from your laptop it will essentially take your project (or repository) folder, compress it and send it to the [balenaCloud build server](deployment.md#the-balenacloud-build-server) or local balenaOS device in [localMode](../develop/local-mode.md) where it will be built.
 
@@ -26,7 +26,7 @@ Once the cloud builder has successfully completed building all the images in the
 It should be noted that `balena push` is independent of git, so you are free to use any version control system you wish. This also means that it is possible to use [git submodules](https://git-scm.com/book/en/v2/Git-Tools-Submodules) in your project when deploying with `balena push`.
 
 {% hint style="info" %}
-Refer to the [`balena push` command reference](../../external-docs/balena-cli/latest.md#push) for additional documentation.
+Refer to the [`balena push` command reference](../../external-docs/balena-cli/v25.3.3.md#push) for additional documentation.
 {% endhint %}
 
 ## Balena Build & Deploy
@@ -44,7 +44,7 @@ If you are building your own container images, `balena deploy` will upload the i
 Like `balena push` it is also independent of git, and you can use any version control system you wish. It is also possible to use [private base images](deployment.md#private-base-images).
 
 {% hint style="info" %}
-Refer to the [`balena build`](../../external-docs/balena-cli/latest.md#build) and [`balena deploy` command reference](../../external-docs/balena-cli/latest.md#deploy) for additional documentation.
+Refer to the [`balena build`](../../external-docs/balena-cli/v25.3.3.md#build) and [`balena deploy` command reference](../../external-docs/balena-cli/v25.3.3.md#deploy) for additional documentation.
 {% endhint %}
 
 ## Git Push

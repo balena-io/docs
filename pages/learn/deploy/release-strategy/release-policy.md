@@ -31,10 +31,10 @@ You may define the fleet and device release policies via the [balenaCloud dashbo
 {% endtab %}
 
 {% tab title="CLI" %}
-* [Pin a Fleet/Block/App to a release](../../../external-docs/balena-cli/latest.md#fleet-pin)
-* [Make a Fleet/Block/App track the latest release](../../../external-docs/balena-cli/latest.md#fleet-track-latest)
-* [Pin a Device to a release](../../../external-docs/balena-cli/latest.md#device-pin)
-* [Make a Device track the fleet's release policy](../../../external-docs/balena-cli/latest.md#device-track-fleet)
+* [Pin a Fleet/Block/App to a release](../../../external-docs/balena-cli/v25.3.3.md#fleet-pin)
+* [Make a Fleet/Block/App track the latest release](../../../external-docs/balena-cli/v25.3.3.md#fleet-track-latest)
+* [Pin a Device to a release](../../../external-docs/balena-cli/v25.3.3.md#device-pin)
+* [Make a Device track the fleet's release policy](../../../external-docs/balena-cli/v25.3.3.md#device-track-fleet)
 {% endtab %}
 {% endtabs %}
 

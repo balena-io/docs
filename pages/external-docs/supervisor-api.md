@@ -1,10 +1,11 @@
-# Interacting with the balena Supervisor
+# Supervisor API
 
 The balena Supervisor is balena's agent that runs on devices. Its main role is to ensure your app is running, and keep communications with the balenaCloud API server.
 
 The Supervisor itself has its own set of APIs providing means for services to communicate and execute some special actions that affect the host OS or the services itself. There are two main ways for the services to interact with the Supervisor:
-- Update lockfile
-- HTTP API
+
+* Update lockfile
+* HTTP API
 
 Only Supervisors after version `1.1.0` have this functionality, and some of the endpoints appeared in later versions (we've noted it down where this is the case). Supervisor version `1.1.0` corresponds to OS images downloaded after October 14th, 2015.
 
@@ -30,7 +31,7 @@ You might notice that the formats of some responses differ. This is because they
 
 Here's the full list of endpoints implemented so far. In all examples, replace everything between `< >` for the corresponding values.
 
-<hr>
+***
 
 ### GET /ping
 
@@ -39,17 +40,22 @@ Here's the full list of endpoints implemented so far. In all examples, replace e
 Responds with a simple "OK", signaling that the supervisor is alive and well.
 
 #### Examples:
+
 From an app container:
+
 ```bash
 $ curl -X GET --header "Content-Type:application/json" \
 	"$BALENA_SUPERVISOR_ADDRESS/ping"
 ```
+
 Response:
+
 ```none
 OK
 ```
 
 Remotely via the API proxy:
+
 ```bash
 $ curl -X POST --header "Content-Type:application/json" \
 	--header "Authorization: Bearer <auth token>" \
@@ -57,17 +63,18 @@ $ curl -X POST --header "Content-Type:application/json" \
 	"https://api.balena-cloud.com/supervisor/ping"
 ```
 
-<hr>
+***
 
 ### POST /v1/blink
 
 > **Note:** on devices with supervisor version lower than 7.22.0, replace all `BALENA_` variables with `RESIN_`, e.g. `RESIN_SUPERVISOR_ADDRESS` instead of `BALENA_SUPERVISOR_ADDRESS`.
 
-Starts a blink pattern on a LED for 15 seconds, if your device has one.
-Responds with an empty 200 response. It implements the "identify device" feature from the dashboard.
+Starts a blink pattern on a LED for 15 seconds, if your device has one. Responds with an empty 200 response. It implements the "identify device" feature from the dashboard.
 
 #### Examples:
+
 From an app container:
+
 ```bash
 $ curl -X POST --header "Content-Type:application/json" \
 	"$BALENA_SUPERVISOR_ADDRESS/v1/blink?apikey=$BALENA_SUPERVISOR_API_KEY"
@@ -76,6 +83,7 @@ $ curl -X POST --header "Content-Type:application/json" \
 (Empty response)
 
 Remotely via the API proxy:
+
 ```bash
 $ curl -X POST --header "Content-Type:application/json" \
 	--header "Authorization: Bearer <auth token>" \
@@ -83,7 +91,7 @@ $ curl -X POST --header "Content-Type:application/json" \
 	"https://api.balena-cloud.com/supervisor/v1/blink"
 ```
 
-<hr>
+***
 
 ### POST /v1/update
 
@@ -94,7 +102,9 @@ Triggers a check for the target state of configurations and app services. Option
 Responds with an empty 204 (No Content) response.
 
 #### Request body
+
 Can be a JSON object with `force` and `cancel` properties. If `force` is true, update locks will be overridden by the Supervisor. If `cancel` is true, the Supervisor will abort its current state apply operation to apply the most up-to-date target state. This is useful for interrupting a long operation (e.g. image pull).
+
 ```json
 {
 	"force": true,
@@ -103,15 +113,19 @@ Can be a JSON object with `force` and `cancel` properties. If `force` is true, u
 ```
 
 #### Examples:
+
 From an app container:
+
 ```bash
 $ curl -X POST --header "Content-Type:application/json" \
 	--data '{"force": true}' \
 	"$BALENA_SUPERVISOR_ADDRESS/v1/update?apikey=$BALENA_SUPERVISOR_API_KEY"
 ```
+
 (Empty response)
 
 Remotely via the API proxy:
+
 ```bash
 $ curl -X POST --header "Content-Type:application/json" \
 	--header "Authorization: Bearer <auth token>" \
@@ -119,17 +133,16 @@ $ curl -X POST --header "Content-Type:application/json" \
 	"https://api.balena-cloud.com/supervisor/v1/update"
 ```
 
-<hr>
+***
 
 ### POST /v1/reboot
 
 > **Note:** on devices with supervisor version lower than 7.22.0, replace all `BALENA_` variables with `RESIN_`, e.g. `RESIN_SUPERVISOR_ADDRESS` instead of `BALENA_SUPERVISOR_ADDRESS`.
 
-Reboots the device. This will first try to stop running services, and fail if there is an update lock.
-An optional "force" parameter in the body overrides the lock when true (and the lock can also be overridden from
-the dashboard).
+Reboots the device. This will first try to stop running services, and fail if there is an update lock. An optional "force" parameter in the body overrides the lock when true (and the lock can also be overridden from the dashboard).
 
 When successful, responds with 202 accepted and a JSON object:
+
 ```json
 {
 	"Data": "OK",
@@ -138,15 +151,20 @@ When successful, responds with 202 accepted and a JSON object:
 ```
 
 #### Request body
+
 Can contain a `force` property, which if set to `true` will cause the update lock to be overridden.
 
 #### Examples:
+
 From an app container:
+
 ```bash
 $ curl -X POST --header "Content-Type:application/json" \
 	"$BALENA_SUPERVISOR_ADDRESS/v1/reboot?apikey=$BALENA_SUPERVISOR_API_KEY"
 ```
+
 Response:
+
 ```json
 {
 	"Data": "OK",
@@ -155,6 +173,7 @@ Response:
 ```
 
 Remotely via the API proxy:
+
 ```bash
 $ curl -X POST --header "Content-Type:application/json" \
 	--header "Authorization: Bearer <auth token>" \
@@ -162,16 +181,16 @@ $ curl -X POST --header "Content-Type:application/json" \
 	"https://api.balena-cloud.com/supervisor/v1/reboot"
 ```
 
-<hr>
+***
 
 ### POST /v1/shutdown
 
 > **Note:** on devices with supervisor version lower than 7.22.0, replace all `BALENA_` variables with `RESIN_`, e.g. `RESIN_SUPERVISOR_ADDRESS` instead of `BALENA_SUPERVISOR_ADDRESS`.
 
-> **Dangerous**: Shuts down the device. This will first try to stop services, and fail if there is an update lock.
-An optional "force" parameter in the body overrides the lock when true (and the lock can also be overridden from the dashboard).
+> **Dangerous**: Shuts down the device. This will first try to stop services, and fail if there is an update lock. An optional "force" parameter in the body overrides the lock when true (and the lock can also be overridden from the dashboard).
 
 When successful, responds with 202 accepted and a JSON object:
+
 ```json
 {
 	"Data": "OK",
@@ -180,14 +199,18 @@ When successful, responds with 202 accepted and a JSON object:
 ```
 
 #### Request body
+
 Can contain a `force` property, which if set to `true` will cause the update lock to be overridden.
 
 #### Examples:
+
 From an app container:
+
 ```bash
 $ curl -X POST --header "Content-Type:application/json" \
 	"$BALENA_SUPERVISOR_ADDRESS/v1/shutdown?apikey=$BALENA_SUPERVISOR_API_KEY"
 ```
+
 Response:
 
 ```json
@@ -198,6 +221,7 @@ Response:
 ```
 
 Remotely via the API proxy:
+
 ```bash
 $ curl -X POST --header "Content-Type:application/json" \
 	--header "Authorization: Bearer <auth token>" \
@@ -205,7 +229,7 @@ $ curl -X POST --header "Content-Type:application/json" \
 	"https://api.balena-cloud.com/supervisor/v1/shutdown"
 ```
 
-<hr>
+***
 
 ### POST /v1/purge
 
@@ -214,6 +238,7 @@ $ curl -X POST --header "Content-Type:application/json" \
 Clears the device's `/data` folder and named volumes if any.
 
 When successful, responds with 200 and a JSON object:
+
 ```json
 {
 	"Data": "OK",
@@ -222,6 +247,7 @@ When successful, responds with 200 and a JSON object:
 ```
 
 #### Request body
+
 Has to be a JSON object with an `appId` property, corresponding to the ID of the fleet the device is running. Example:
 
 ```json
@@ -231,12 +257,15 @@ Has to be a JSON object with an `appId` property, corresponding to the ID of the
 ```
 
 #### Examples:
+
 From an app container::
+
 ```bash
 $ curl -X POST --header "Content-Type:application/json" \
 	--data '{"appId": <appId>}' \
 	"$BALENA_SUPERVISOR_ADDRESS/v1/purge?apikey=$BALENA_SUPERVISOR_API_KEY"
 ```
+
 Response:
 
 ```json
@@ -247,6 +276,7 @@ Response:
 ```
 
 Remotely via the API proxy:
+
 ```bash
 $ curl -X POST --header "Content-Type:application/json" \
 	--header "Authorization: Bearer <auth token>" \
@@ -254,17 +284,18 @@ $ curl -X POST --header "Content-Type:application/json" \
 	"https://api.balena-cloud.com/supervisor/v1/purge"
 ```
 
-<hr>
+***
 
 ### POST /v1/restart
 
 > **Note:** This route will remove and recreate all service containers. See [the restart action](https://www.balena.io/docs/learn/manage/actions/#restart-fleet) for more information. On devices with supervisor version lower than 7.22.0, replace all `BALENA_` variables with `RESIN_`, e.g. `RESIN_SUPERVISOR_ADDRESS` instead of `BALENA_SUPERVISOR_ADDRESS`.
 
-Restarts a service. 
+Restarts a service.
 
 When successful, responds with 200 and an "OK"
 
 #### Request body
+
 Has to be a JSON object with an `appId` property, corresponding to the ID of the fleet the device is running.
 
 Example:
@@ -276,7 +307,9 @@ Example:
 ```
 
 #### Examples:
+
 From an app container:
+
 ```bash
 $ curl -X POST --header "Content-Type:application/json" \
 	--data '{"appId": <appId>}' \
@@ -305,7 +338,9 @@ $ curl -X POST --header "Content-Type:application/json" \
 Invalidates the current `BALENA_SUPERVISOR_API_KEY` and generates a new one. Responds with the new API key, but **the containers will be restarted on the next update cycle** to update the API key environment variable.
 
 #### Examples:
+
 From an app container:
+
 ```bash
 $ curl -X POST --header "Content-Type:application/json" \
 	"$BALENA_SUPERVISOR_ADDRESS/v1/regenerate-api-key?apikey=$BALENA_SUPERVISOR_API_KEY"
@@ -318,6 +353,7 @@ Response:
 ```
 
 Remotely via the API proxy:
+
 ```bash
 $ curl -X POST --header "Content-Type:application/json" \
 	--header "Authorization: Bearer <auth token>" \
@@ -325,7 +361,7 @@ $ curl -X POST --header "Content-Type:application/json" \
 	"https://api.balena-cloud.com/supervisor/v1/regenerate-api-key"
 ```
 
-<hr>
+***
 
 ### GET /v1/device
 
@@ -333,8 +369,8 @@ $ curl -X POST --header "Content-Type:application/json" \
 
 > **Note:** On devices with supervisor version lower than 7.22.0, replace all `BALENA_` variables with `RESIN_`, e.g. `RESIN_SUPERVISOR_ADDRESS` instead of `BALENA_SUPERVISOR_ADDRESS`.
 
-Returns the current device state, as reported to the balenaCloud API and with some extra fields added to allow control over pending/locked updates.
-The state is a JSON object that contains some or all of the following:
+Returns the current device state, as reported to the balenaCloud API and with some extra fields added to allow control over pending/locked updates. The state is a JSON object that contains some or all of the following:
+
 * `api_port`: Port on which the supervisor is listening.
 * `commit`: Hash of the current commit of the release that is running on the fleet.
 * `ip_address`: Space-separated list of IP addresses of the device.
@@ -350,12 +386,16 @@ The state is a JSON object that contains some or all of the following:
 Other attributes may be added in the future, and some may be missing or null if they haven't been set yet.
 
 #### Examples:
+
 From an app container:
+
 ```bash
 $ curl -X GET --header "Content-Type:application/json" \
 	"$BALENA_SUPERVISOR_ADDRESS/v1/device?apikey=$BALENA_SUPERVISOR_API_KEY"
 ```
+
 Response:
+
 ```json
 {
 	"api_port":48484,
@@ -372,6 +412,7 @@ Response:
 ```
 
 Remotely via the API proxy:
+
 ```bash
 $ curl -X POST --header "Content-Type:application/json" \
 	--header "Authorization: Bearer <auth token>" \
@@ -379,7 +420,7 @@ $ curl -X POST --header "Content-Type:application/json" \
 	"https://api.balena-cloud.com/supervisor/v1/device"
 ```
 
-<hr>
+***
 
 ### POST /v1/apps/:appId/stop
 
@@ -387,19 +428,20 @@ $ curl -X POST --header "Content-Type:application/json" \
 
 > **Note:** on devices with supervisor version lower than 7.22.0, replace all `BALENA_` variables with `RESIN_`, e.g. `RESIN_SUPERVISOR_ADDRESS` instead of `BALENA_SUPERVISOR_ADDRESS`.
 
-Temporarily stops a service. A reboot or supervisor restart will cause the container to start again.
-The container is not removed with this endpoint.
+Temporarily stops a service. A reboot or supervisor restart will cause the container to start again. The container is not removed with this endpoint.
 
-This is only supported on single-container devices, and will return 400 on devices running multiple containers. Refer to v2 endpoint, [`/v2/applications/:appId/stop-service`](#post-v2applicationsappidstop-service) for running the query on multiple containers.
+This is only supported on single-container devices, and will return 400 on devices running multiple containers. Refer to v2 endpoint, [`/v2/applications/:appId/stop-service`](supervisor-api.md#post-v2applicationsappidstop-service) for running the query on multiple containers.
 
 When successful, responds with 200 and the Id of the stopped container.
 
 The appId must be specified in the URL.
 
 #### Request body
+
 Can contain a `force` property, which if set to `true` will cause the update lock to be overridden.
 
 #### Examples:
+
 From an app container:
 
 ```bash
@@ -424,7 +466,7 @@ $ curl -X POST --header "Content-Type:application/json" \
 	"https://api.balena-cloud.com/supervisor/v1/apps/<appId>/stop"
 ```
 
-<hr>
+***
 
 ### POST /v1/apps/:appId/start
 
@@ -434,13 +476,14 @@ $ curl -X POST --header "Content-Type:application/json" \
 
 Starts a service, usually after it has been stopped with `/v1/stop`.
 
-This is only supported on single-container devices, and will return 400 on devices running multiple containers. Refer to v2 endpoint, [`/v2/applications/:appId/start-service`](#post-v2applicationsappidstart-service) for running the query on multiple containers.
+This is only supported on single-container devices, and will return 400 on devices running multiple containers. Refer to v2 endpoint, [`/v2/applications/:appId/start-service`](supervisor-api.md#post-v2applicationsappidstart-service) for running the query on multiple containers.
 
 When successful, responds with 200 and the Id of the started container.
 
 The appId must be specified in the URL.
 
 #### Examples:
+
 From an app container:
 
 ```bash
@@ -465,7 +508,7 @@ $ curl -X POST --header "Content-Type:application/json" \
 	"https://api.balena-cloud.com/supervisor/v1/apps/<appId>/start"
 ```
 
-<hr>
+***
 
 ### GET /v1/apps/:appId
 
@@ -473,8 +516,8 @@ $ curl -X POST --header "Content-Type:application/json" \
 
 > **Note:** on devices with supervisor version lower than 7.22.0, replace all `BALENA_` variables with `RESIN_`, e.g. `RESIN_SUPERVISOR_ADDRESS` instead of `BALENA_SUPERVISOR_ADDRESS`.
 
-Returns the services running on the device
-The app is a JSON object that contains the following:
+Returns the services running on the device The app is a JSON object that contains the following:
+
 * `appId`: The id of the fleet as per the balenaCloud API.
 * `commit`: Release commit that is running.
 * `imageId`: The docker image of the current build.
@@ -483,15 +526,19 @@ The app is a JSON object that contains the following:
 
 The appId must be specified in the URL.
 
-This is only supported on single-container devices, and will return 400 on devices running multiple containers. Refer to v2 endpoint, [`/v2/applications/:appId/state`](#get-v2applicationsappidstate) for running the query on multiple containers.
+This is only supported on single-container devices, and will return 400 on devices running multiple containers. Refer to v2 endpoint, [`/v2/applications/:appId/state`](supervisor-api.md#get-v2applicationsappidstate) for running the query on multiple containers.
 
 #### Examples:
+
 From an app container:
+
 ```bash
 $ curl -X GET --header "Content-Type:application/json" \
 	"$BALENA_SUPERVISOR_ADDRESS/v1/apps/<appId>?apikey=$BALENA_SUPERVISOR_API_KEY"
 ```
+
 Response:
+
 ```json
 {
 	"appId": 3134,
@@ -505,6 +552,7 @@ Response:
 ```
 
 Remotely via the API proxy:
+
 ```bash
 $ curl -X POST --header "Content-Type:application/json" \
 	--header "Authorization: Bearer <auth token>" \
@@ -512,7 +560,7 @@ $ curl -X POST --header "Content-Type:application/json" \
 	"https://api.balena-cloud.com/supervisor/v1/apps/<appId>"
 ```
 
-<hr>
+***
 
 ### GET /v1/healthy
 
@@ -520,20 +568,22 @@ $ curl -X POST --header "Content-Type:application/json" \
 
 > **Note:** on devices with supervisor version lower than 7.22.0, replace all `BALENA_` variables with `RESIN_`, e.g. `RESIN_SUPERVISOR_ADDRESS` instead of `BALENA_SUPERVISOR_ADDRESS`.
 
-Used **internally** to check whether the supervisor is running correctly, according to some heuristics that help determine
-whether the internal components, release updates and reporting to the balenaCloud API are functioning.
+Used **internally** to check whether the supervisor is running correctly, according to some heuristics that help determine whether the internal components, release updates and reporting to the balenaCloud API are functioning.
 
-Responds with an empty 200 response if the supervisor is healthy, or a 500 status code if something is not working
-correctly.
+Responds with an empty 200 response if the supervisor is healthy, or a 500 status code if something is not working correctly.
 
 #### Examples:
+
 From an app container:
+
 ```bash
 $ curl "$BALENA_SUPERVISOR_ADDRESS/v1/healthy"
 ```
+
 (Empty response)
 
 Remotely via the API proxy:
+
 ```bash
 $ curl -X POST --header "Content-Type:application/json" \
 	--header "Authorization: Bearer <auth token>" \
@@ -541,7 +591,7 @@ $ curl -X POST --header "Content-Type:application/json" \
 	"https://api.balena-cloud.com/supervisor/v1/healthy"
 ```
 
-<hr>
+***
 
 ### PATCH /v1/device/host-config
 
@@ -552,7 +602,6 @@ $ curl -X POST --header "Content-Type:application/json" \
 This endpoint allows setting some configuration values for the host OS. Currently it supports proxy and hostname configuration.
 
 For proxy configuration, balenaOS 2.0.7 and higher provides a transparent proxy redirector (redsocks) that makes all connections be routed to a SOCKS or HTTP proxy. This endpoint allows services to modify these proxy settings at runtime.
-
 
 #### Request body
 
@@ -578,21 +627,20 @@ By default, with [balenaOS 2.82.6](https://github.com/balena-os/meta-balena/blob
 }
 ```
 
-In the proxy settings, `type`, `ip`, `port`, `login` and `password` are the settings for the proxy redirector to
-be able to connnect to the proxy, based on how [redsocks.conf](https://github.com/darkk/redsocks/blob/master/redsocks.conf.example) works. `type` can be `socks4`, `socks5`, `http-connect` or `http-relay` (not all proxies are
-guaranteed to work, especially if they block connections that the balena services may require).
+In the proxy settings, `type`, `ip`, `port`, `login` and `password` are the settings for the proxy redirector to be able to connnect to the proxy, based on how [redsocks.conf](https://github.com/darkk/redsocks/blob/master/redsocks.conf.example) works. `type` can be `socks4`, `socks5`, `http-connect` or `http-relay` (not all proxies are guaranteed to work, especially if they block connections that the balena services may require).
 
-Keep in mind that, even if transparent proxy redirection will take effect immediately after the API call (i.e. all new connections will go through the proxy), open connections will not be closed. So, if for example, the device has managed to connect to the balenaCloud VPN without the proxy, it will stay connected directly without trying to reconnect through the proxy, unless the connection breaks - any reconnection attempts will then go through the proxy. To force *all* connections to go through the proxy, the best way is to reboot the device (see the /v1/reboot endpoint). In most networks were no connections to the Internet can be made if not through a proxy, this should not be necessary (as there will be no open connections before configuring the proxy settings).
+Keep in mind that, even if transparent proxy redirection will take effect immediately after the API call (i.e. all new connections will go through the proxy), open connections will not be closed. So, if for example, the device has managed to connect to the balenaCloud VPN without the proxy, it will stay connected directly without trying to reconnect through the proxy, unless the connection breaks - any reconnection attempts will then go through the proxy. To force _all_ connections to go through the proxy, the best way is to reboot the device (see the /v1/reboot endpoint). In most networks were no connections to the Internet can be made if not through a proxy, this should not be necessary (as there will be no open connections before configuring the proxy settings).
 
-The `noProxy` setting for the proxy is an optional array of IP addresses/subnets that should not be routed through the
-proxy. Keep in mind that local/reserved subnets are already [excluded by balenaOS automatically](https://github.com/balena-os/meta-balena/blob/master/meta-balena-common/recipes-connectivity/balena-proxy-config/balena-proxy-config/balena-proxy-config).
+The `noProxy` setting for the proxy is an optional array of IP addresses/subnets that should not be routed through the proxy. Keep in mind that local/reserved subnets are already [excluded by balenaOS automatically](https://github.com/balena-os/meta-balena/blob/master/meta-balena-common/recipes-connectivity/balena-proxy-config/balena-proxy-config/balena-proxy-config).
 
 As of v16.6.0, the Supervisor supports configuring the `dnsu2t` plugin for redsocks via the `dns` subfield under `proxy`. Only the `remote_ip` and `remote_port` fields are allowed to be modified. The input must be of type `boolean` or `string`. If boolean and `true`, the remote values will be the default, `8.8.8.8:53`. If boolean and false, the configuration will be removed. If string, it should be in the format `ADDRESS:PORT`, with `ADDRESS` and `PORT` both required. You may not configure `dnsu2t` without a redsocks proxy configuration, as `dnsu2t` depends on a working proxy to function.
 
 If any of `proxy`, `dns`, or `hostname` are nullish, falsey, or empty values (i.e. `{}` for proxy, `false` for dns, or an empty string for hostname), they will be cleared to their default settings (i.e. not using a proxy, not using dns, and a hostname equal to the first 7 characters of the device's uuid, respectively).
 
 #### Examples:
+
 From an app container:
+
 ```bash
 $ curl -X PATCH --header "Content-Type:application/json" \
 	--data '{"network": {"hostname": "newhostname"}}' \
@@ -600,11 +648,13 @@ $ curl -X PATCH --header "Content-Type:application/json" \
 ```
 
 Response:
+
 ```none
 OK
 ```
 
 Remotely via the API proxy:
+
 ```bash
 $ curl -X POST --header "Content-Type:application/json" \
 	--header "Authorization: Bearer <auth token>" \
@@ -612,7 +662,7 @@ $ curl -X POST --header "Content-Type:application/json" \
 	"https://api.balena-cloud.com/supervisor/v1/device/host-config"
 ```
 
-<hr>
+***
 
 ### GET /v1/device/host-config
 
@@ -620,18 +670,20 @@ $ curl -X POST --header "Content-Type:application/json" \
 
 > **Note:** on devices with supervisor version lower than 7.22.0, replace all `BALENA_` variables with `RESIN_`, e.g. `RESIN_SUPERVISOR_ADDRESS` instead of `BALENA_SUPERVISOR_ADDRESS`.
 
-This endpoint allows reading some configuration values for the host OS, previously set with `PATCH /v1/device/host-config`. Currently it supports
-proxy and hostname configuration.
+This endpoint allows reading some configuration values for the host OS, previously set with `PATCH /v1/device/host-config`. Currently it supports proxy and hostname configuration.
 
 Please refer to the PATCH endpoint above for details on the behavior and meaning of the fields in the response.
 
 #### Examples:
+
 From an app container:
+
 ```bash
 $ curl "$BALENA_SUPERVISOR_ADDRESS/v1/device/host-config?apikey=$BALENA_SUPERVISOR_API_KEY"
 ```
 
 Response:
+
 ```json
 {
 	"network":{
@@ -647,6 +699,7 @@ Response:
 ```
 
 Remotely via the API proxy:
+
 ```bash
 $ curl -X POST --header "Content-Type:application/json" \
 	--header "Authorization: Bearer <auth token>" \
@@ -662,14 +715,16 @@ $ curl -X POST --header "Content-Type:application/json" \
 
 > **Note:** `updateStatus`, `appUuid` and service `image` are only available from supervisor version 17.7.0 and above.
 
-Get the state of app updates, including a list of the installed apps, the target release and the status of services. This also includes the overall [update status](https://docs.balena.io/learn/manage/device-statuses#update-statuses) of the update. 
+Get the state of app updates, including a list of the installed apps, the target release and the status of services. This also includes the overall [update status](https://docs.balena.io/learn/manage/device-statuses#update-statuses) of the update.
 
 From an app container:
+
 ```bash
 $ curl "$BALENA_SUPERVISOR_ADDRESS/v2/applications/state?apikey=$BALENA_SUPERVISOR_API_KEY"
 ```
 
 Response:
+
 ```json
 {
   "appname": {
@@ -713,8 +768,8 @@ Response:
 }
 ```
 
-
 Remotely via the API proxy:
+
 ```bash
 curl -X POST \
   -H 'Content-Type: application/json' \
@@ -732,11 +787,13 @@ curl -X POST \
 Use this endpoint to get the state of a single fleet, given the appId.
 
 From an app container:
+
 ```bash
 curl "$BALENA_SUPERVISOR_ADDRESS/v2/applications/$BALENA_APP_ID/state?apikey=$BALENA_SUPERVISOR_API_KEY"
 ```
 
 Response:
+
 ```json
 {
   "local": {
@@ -763,11 +820,13 @@ This will return a list of images, containers, the overall download progress and
 > **Note:** The `status` field in the JSON response does not indicate the status of the device itself, but rather the status of the HTTP response. To get an accurate representation of whether the device state has settled, use the `appState` field. `appState` will be one of `applying` or `applied`.
 
 From an app container:
+
 ```bash
 curl "$BALENA_SUPERVISOR_ADDRESS/v2/state/status?apikey=$BALENA_SUPERVISOR_API_KEY"
 ```
 
 Response:
+
 ```json
 {
   "status": "success",
@@ -818,18 +877,19 @@ The easiest way to find your fleet from the dashboard is to look at the url when
 
 > **Note:** This route will remove and recreate the specified service container. See [the restart action](https://www.balena.io/docs/learn/manage/actions/#restart-application) for more information. On devices with supervisor version lower than 7.22.0, replace all `BALENA_` variables with `RESIN_`, e.g. `RESIN_SUPERVISOR_ADDRESS` instead of `BALENA_SUPERVISOR_ADDRESS`.
 
-Added in supervisor version v7.0.0. Support for passing `serviceName` instead of
-`imageId` added in v8.2.2.
+Added in supervisor version v7.0.0. Support for passing `serviceName` instead of `imageId` added in v8.2.2.
 
 Use this endpoint to restart a service in the fleet with fleet id passed in with the url.
 
 From an app container:
+
 ```bash
 curl --header "Content-Type:application/json" "$BALENA_SUPERVISOR_ADDRESS/v2/applications/$BALENA_APP_ID/restart-service?apikey=$BALENA_SUPERVISOR_API_KEY" -d '{"serviceName": "my-service"}'
 curl --header "Content-Type:application/json" "$BALENA_SUPERVISOR_ADDRESS/v2/applications/$BALENA_APP_ID/restart-service?apikey=$BALENA_SUPERVISOR_API_KEY" -d '{"imageId": 1234}'
 ```
 
 Response:
+
 ```
 OK
 ```
@@ -840,18 +900,19 @@ This endpoint can also take an extra optional boolean, `force`, which if true in
 
 > **Note:** on devices with supervisor version lower than 7.22.0, replace all `BALENA_` variables with `RESIN_`, e.g. `RESIN_SUPERVISOR_ADDRESS` instead of `BALENA_SUPERVISOR_ADDRESS`.
 
-Added in supervisor version v7.0.0. Support for passing `serviceName` instead of
-`imageId` added in v8.2.2.
+Added in supervisor version v7.0.0. Support for passing `serviceName` instead of `imageId` added in v8.2.2.
 
 Temporarily stops a service. Rebooting the device or supervisor will cause the container to start again. The container is not removed with this endpoint.
 
 From an app container:
+
 ```bash
 curl --header "Content-Type:application/json" "$BALENA_SUPERVISOR_ADDRESS/v2/applications/$BALENA_APP_ID/stop-service?apikey=$BALENA_SUPERVISOR_API_KEY" -d '{"serviceName": "my-service"}'
 curl --header "Content-Type:application/json" "$BALENA_SUPERVISOR_ADDRESS/v2/applications/$BALENA_APP_ID/stop-service?apikey=$BALENA_SUPERVISOR_API_KEY" -d '{"imageId": 1234}'
 ```
 
 Response:
+
 ```
 OK
 ```
@@ -862,18 +923,19 @@ This endpoint can also take an extra optional boolean, `force`, which if true in
 
 > **Note:** on devices with supervisor version lower than 7.22.0, replace all `BALENA_` variables with `RESIN_`, e.g. `RESIN_SUPERVISOR_ADDRESS` instead of `BALENA_SUPERVISOR_ADDRESS`.
 
-Added in supervisor version v7.0.0. Support for passing `serviceName` instead of
-`imageId` added in v8.2.2.
+Added in supervisor version v7.0.0. Support for passing `serviceName` instead of `imageId` added in v8.2.2.
 
 Use this endpoint to start a service in the device.
 
 From an app container:
+
 ```bash
 curl --header "Content-Type:application/json" "$BALENA_SUPERVISOR_ADDRESS/v2/applications/$BALENA_APP_ID/start-service?apikey=$BALENA_SUPERVISOR_API_KEY" -d '{"serviceName": "my-service"}'
 curl --header "Content-Type:application/json" "$BALENA_SUPERVISOR_ADDRESS/v2/applications/$BALENA_APP_ID/start-service?apikey=$BALENA_SUPERVISOR_API_KEY" -d '{"imageId": 1234}'
 ```
 
 Response:
+
 ```
 OK
 ```
@@ -889,11 +951,13 @@ Added in supervisor version v7.0.0.
 Use this endpoint to restart every service in a fleet.
 
 From an app container:
+
 ```bash
 curl -X POST --header "Content-Type: application/json" "$BALENA_SUPERVISOR_ADDRESS/v2/applications/$BALENA_APP_ID/restart?apikey=$BALENA_SUPERVISOR_API_KEY"
 ```
 
 Response:
+
 ```
 OK
 ```
@@ -909,17 +973,18 @@ Added in supervisor version v7.0.0.
 Use this endpoint to purge all user data for a given fleet id.
 
 From an app container:
+
 ```bash
 curl -X POST --header "Content-Type:application/json" "$BALENA_SUPERVISOR_ADDRESS/v2/applications/$BALENA_APP_ID/purge?apikey=$BALENA_SUPERVISOR_API_KEY"
 ```
 
 Response:
+
 ```
 OK
 ```
 
 This endpoint can also take an extra optional boolean, `force`, which if true informs the supervisor to ignore any update locks which have been taken.
-
 
 ### GET /v2/version
 
@@ -928,11 +993,13 @@ This endpoint can also take an extra optional boolean, `force`, which if true in
 This endpoint returns the supervisor version currently running the device api.
 
 From an app container:
+
 ```bash
 $ curl "$BALENA_SUPERVISOR_ADDRESS/v2/version?apikey=$BALENA_SUPERVISOR_API_KEY"
 ```
 
 Response:
+
 ```json
 {
 	"status": "success",
@@ -947,11 +1014,13 @@ Response:
 Use this endpoint to match a service name to a container ID.
 
 From an app container:
+
 ```bash
 $ curl "$BALENA_SUPERVISOR_ADDRESS/v2/containerId?apikey=$BALENA_SUPERVISOR_API_KEY"
 ```
 
 Response:
+
 ```json
 {
 	"status": "success",
@@ -963,11 +1032,13 @@ Response:
 ```
 
 You can also specify a service, to return only that container id:
+
 ```bash
 $ curl "$BALENA_SUPERVISOR_ADDRESS/v2/containerId?apikey=$BALENA_SUPERVISOR_API_KEY&service=service-one"
 ```
 
 Response:
+
 ```json
 {
 	"status": "success",
@@ -977,26 +1048,24 @@ Response:
 
 ### Local mode endpoints
 
-These endpoints are mainly for use by the CLI, for working with a local mode device.
-As such they are not recommended for general use.
+These endpoints are mainly for use by the CLI, for working with a local mode device. As such they are not recommended for general use.
 
-The device must be in local mode before these endpoints are
-called, with the exception of `GET /v2/local/target-state`,
-which can be called when the device is not in local mode.
+The device must be in local mode before these endpoints are called, with the exception of `GET /v2/local/target-state`, which can be called when the device is not in local mode.
 
 ### GET /v2/local/target-state
 
 > **Introduced in supervisor v7.21**
 
-Get the current target state. Note that if a local mode target state has not been
-set then the apps section of the response will always be empty.
+Get the current target state. Note that if a local mode target state has not been set then the apps section of the response will always be empty.
 
 Request:
+
 ```bash
 curl "$BALENA_SUPERVISOR_ADDRESS/v2/local/target-state"
 ```
 
 Response:
+
 ```json
 {
 	"status": "success",
@@ -1035,6 +1104,7 @@ Response:
 Set the current target state.
 
 Request:
+
 ```bash
 TARGET_STATE='{
 	"local": {
@@ -1097,6 +1167,7 @@ curl -X POST --header "Content-Type:application/json" "$BALENA_SUPERVISOR_ADDRES
 ```
 
 Response:
+
 ```json
 {
 	"status": "success",
@@ -1111,11 +1182,13 @@ Response:
 Get the architecture and device type of the device.
 
 Request:
+
 ```bash
 curl "$BALENA_SUPERVISOR_ADDRESS/v2/local/device-info"
 ```
 
 Response:
+
 ```json
 {
 	"status": "success",
@@ -1133,11 +1206,13 @@ Response:
 This endpoint will stream the logs of the services and the supervisor. The logs come in as NDJSON.
 
 Request:
+
 ```bash
 curl "$BALENA_SUPERVISOR_ADDRESS/v2/local/logs"
 ```
 
 Response:
+
 ```json
 {
 	"message": "log line text",
@@ -1157,17 +1232,16 @@ Response:
 
 > **Introduced in supervisor v9.11**
 
-Get the last returned device name from the balena API. Note that this differs from the
-`BALENA_DEVICE_NAME_AT_INIT` environment variable provided to containers, as this will
-not change throughout the runtime of the container, but the endpoint will always return
-the latest known device name.
+Get the last returned device name from the balena API. Note that this differs from the `BALENA_DEVICE_NAME_AT_INIT` environment variable provided to containers, as this will not change throughout the runtime of the container, but the endpoint will always return the latest known device name.
 
 From an app container:
+
 ```bash
 $ curl "$BALENA_SUPERVISOR_ADDRESS/v2/device/name?apikey=$BALENA_SUPERVISOR_API_KEY"
 ```
 
 Response:
+
 ```json
 {
 	"status": "success",
@@ -1177,19 +1251,20 @@ Response:
 
 #### Device tags
 
-##### Fetch tags
+**Fetch tags**
 
 > **Introduced in supervisor v9.11**
 
-Retrieve any device tags from the balena API. Note that this endpoint will not work when
-the device does not have an available connection to the balena API.
+Retrieve any device tags from the balena API. Note that this endpoint will not work when the device does not have an available connection to the balena API.
 
 From an app container:
+
 ```bash
 $ curl "$BALENA_SUPERVISOR_ADDRESS/v2/device/tags?apikey=$BALENA_SUPERVISOR_API_KEY"
 ```
 
 Response:
+
 ```json
 {
 	"status": "success",
@@ -1203,28 +1278,18 @@ Response:
 }
 ```
 
-##### Set tags
+**Set tags**
 
 > **Introduced in supervisor v17.8**
 
-Schedule device tags to be set in the balena API, persisting the schedule across restarts
-and retrying as necessary.
-Note that whilst this endpoint will work when the device does not have an available
-connection to the balena API the changes will only be reported once a connection is
-reestablished.
+Schedule device tags to be set in the balena API, persisting the schedule across restarts and retrying as necessary. Note that whilst this endpoint will work when the device does not have an available connection to the balena API the changes will only be reported once a connection is reestablished.
 
-The body should be a JSON object of tag key-value pairs which will be reported to the
-balena API if they differ from the last reported key-value pairs, saving the device from
-unnecessary requests and bandwidth usage.
+The body should be a JSON object of tag key-value pairs which will be reported to the balena API if they differ from the last reported key-value pairs, saving the device from unnecessary requests and bandwidth usage.
 
 Notes:
-* Tag ownership: This does not check for/overwrite user initiated changes to the tags (via the
-dashboard or otherwise) as it is expected that tags which are set by the device via this
-endpoint should only be controlled by the device to avoid conflicts due to unclear
-ownership.
-* Retries: Will retry until success, with a minimum of 15s delay and an exponential backoff up
-a delay matching the `appUpdatePollInterval`
 
+* Tag ownership: This does not check for/overwrite user initiated changes to the tags (via the dashboard or otherwise) as it is expected that tags which are set by the device via this endpoint should only be controlled by the device to avoid conflicts due to unclear ownership.
+* Retries: Will retry until success, with a minimum of 15s delay and an exponential backoff up a delay matching the `appUpdatePollInterval`
 
 ```json
 {
@@ -1235,6 +1300,7 @@ a delay matching the `appUpdatePollInterval`
 ```
 
 From an app container:
+
 ```bash
 $ curl -X PATCH --header "Content-Type:application/json" \
 	--data '{"foo": "bar"}' \
@@ -1242,6 +1308,7 @@ $ curl -X PATCH --header "Content-Type:application/json" \
 ```
 
 When successful, responds with 202 accepted and a JSON object:
+
 ```json
 {
 	"status": "success",
@@ -1261,6 +1328,7 @@ $ curl "$BALENA_SUPERVISOR_ADDRESS/v2/device/vpn?apikey=$BALENA_SUPERVISOR_API_K
 ```
 
 Response:
+
 ```json
 {
 	"status": "success",
@@ -1277,17 +1345,16 @@ Response:
 
 > **Introduced in supervisor v10.0**
 
-Starting with balena-supervisor v10.0.0, volumes which have no
-references are no longer automatically removed as part of
-the standard update flow. To cleanup up any orphaned
-volumes, use this supervisor endpoint:
+Starting with balena-supervisor v10.0.0, volumes which have no references are no longer automatically removed as part of the standard update flow. To cleanup up any orphaned volumes, use this supervisor endpoint:
 
 From an app container:
+
 ```bash
 $ curl "$BALENA_SUPERVISOR_ADDRESS/v2/cleanup-volumes?apikey=$BALENA_SUPERVISOR_API_KEY"
 ```
 
 Successful response:
+
 ```json
 {
        "status": "success"
@@ -1295,6 +1362,7 @@ Successful response:
 ```
 
 Unsuccessful response:
+
 ```json
 {
        "status": "failed",
@@ -1306,52 +1374,48 @@ Unsuccessful response:
 
 > **Introduced in supervisor v10.2**
 
-Retrieve a stream to the journald logs on device. This is
-equivalent to running `journalctl --no-pager`. Options
-supported are:
+Retrieve a stream to the journald logs on device. This is equivalent to running `journalctl --no-pager`. Options supported are:
 
-##### all: boolean
+**all: boolean**
+
 Show all fields in full, equivalent to `journalctl --all`.
 
-##### follow: boolean
-Continuously stream logs as they are generated, equivalent
-to `journalctl --follow`.
+**follow: boolean**
 
-##### count: integer
-Show the most recent `count` events, equivalent to
-`journalctl --line=<count>`.
+Continuously stream logs as they are generated, equivalent to `journalctl --follow`.
 
-##### unit
-Show journal logs from `unit` only, equivalent to
-`journalctl --unit=<unit>`.
+**count: integer**
 
-##### containerId
-Show journal logs for the given `containerId` identifier only, equivalent to
-`journalctl -t=<containerId>`.
+Show the most recent `count` events, equivalent to `journalctl --line=<count>`.
 
-##### format
+**unit**
+
+Show journal logs from `unit` only, equivalent to `journalctl --unit=<unit>`.
+
+**containerId**
+
+Show journal logs for the given `containerId` identifier only, equivalent to `journalctl -t=<containerId>`.
+
+**format**
+
 > **Introduced in supervisor v10.3**
 
-The format which will be streamed from journalctl, formats
-are described here:
-https://www.freedesktop.org/software/systemd/man/journalctl.html#-o
+The format which will be streamed from journalctl, formats are described here: https://www.freedesktop.org/software/systemd/man/journalctl.html#-o
 
 Fields should be provided via POST body in JSON format.
 
 From an app container:
+
 ```bash
 $ curl -X POST -H "Content-Type: application/json" --data '{"follow":true,"all":true}' "$BALENA_SUPERVISOR_ADDRESS/v2/journal-logs?apikey=$BALENA_SUPERVISOR_API_KEY" > log.journal
 ```
 
-##### since: string
-> **Introduced in supervisor v14.7.0**
-Show journal logs since the given `since` timestamp, formats are described here:
-[https://www.freedesktop.org/software/systemd/man/journalctl.html#-S](https://www.freedesktop.org/software/systemd/man/journalctl.html#-S)
+**since: string**
 
-##### until: string
-> **Introduced in supervisor v14.7.0**
-Show journal logs until the given `until` timestamp, formats are described here:
-[https://www.freedesktop.org/software/systemd/man/journalctl.html#-S](https://www.freedesktop.org/software/systemd/man/journalctl.html#-S)
+> **Introduced in supervisor v14.7.0** Show journal logs since the given `since` timestamp, formats are described here: [https://www.freedesktop.org/software/systemd/man/journalctl.html#-S](https://www.freedesktop.org/software/systemd/man/journalctl.html#-S)
 
-An example project using this endpoint can be found
-[in this repository](https://github.com/balena-io-playground/device-cloud-logging).
+**until: string**
+
+> **Introduced in supervisor v14.7.0** Show journal logs until the given `until` timestamp, formats are described here: [https://www.freedesktop.org/software/systemd/man/journalctl.html#-S](https://www.freedesktop.org/software/systemd/man/journalctl.html#-S)
+
+An example project using this endpoint can be found [in this repository](https://github.com/balena-io-playground/device-cloud-logging).

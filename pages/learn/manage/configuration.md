@@ -97,10 +97,9 @@ In addition to the dashboard, configurations can also be managed programmaticall
 * [Remove a configuration variable from a device](../../external-docs/sdk/python-sdk/latest.md#remove-8)
 {% endtab %}
 
-
 {% tab title="CLI" %}
-* [Create or update a configuration or environment variable for a fleet or device](../../external-docs/balena-cli/latest.md#env-set)
-* [Remove a configuration or environment variable from a fleet or device](../../external-docs/balena-cli/latest.md#env-rm)
+* [Create or update a configuration or environment variable for a fleet or device](../../external-docs/balena-cli/v25.3.3.md#env-set)
+* [Remove a configuration or environment variable from a fleet or device](../../external-docs/balena-cli/v25.3.3.md#env-rm)
 {% endtab %}
 {% endtabs %}
 {% endhint %}

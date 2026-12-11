@@ -7,8 +7,6 @@ excerpt: Definitions for concepts mentioned throughout the balena documentation
 
 The glossary is a quick reference tool for important terms, concepts and phrasing used by balena. This includes both balena-specific and general terminology that's commonly used in and across balena.
 
-
-
 ## A
 
 ### AUFS
@@ -31,7 +29,7 @@ Amazon Aurora is a global-scale relational database service built for the cloud 
 
 ### balena CLI
 
-**(balena specific term)** The Command Line Interface for interacting with balenaCloud, openBalena and local balenaOS devices. [more](../../external-docs/balena-cli/latest.md)
+**(balena specific term)** The Command Line Interface for interacting with balenaCloud, openBalena and local balenaOS devices. [more](../../external-docs/balena-cli/v25.3.3.md)
 
 ### balenaCloud
 
@@ -99,8 +97,6 @@ Command Line Interface is 'a text-based user interface (UI) used to run programs
 
 'a lightweight, standalone, executable package of software that includes everything needed to run an application: code, runtime, system tools, system libraries and settings.' [more](https://www.docker.com/resources/what-container/)
 
-
-
 ## D
 
 ### D-Bus
@@ -141,7 +137,7 @@ a software bus, inter-process communication, and remote procedure call mechanism
 
 **(balena specific term)** [A software product made by balena.](https://www.balena.io/etcher/) A 'swiss army knife' for getting your software onto a device. Flashes disk images (such as balenaOS) on storage devices like SD cards and validates flash integrity.
 
-### Etcher Pro&#x20;
+### Etcher Pro
 
 **(balena specific term) DISCONTINUED.** A hardware product made by balena. A device running Etcher. Can flash 16 devices simultaneously.
 
