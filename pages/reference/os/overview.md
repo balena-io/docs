@@ -81,7 +81,7 @@ The balena Supervisor is a lightweight container that runs on devices. Its main 
 
 ### BalenaEngine
 
-[BalenaEngine](https://www.balena.io/engine/) is balena's modified Docker daemon fork that allows the management and running of service images, containers, volumes, and networking. BalenaEngine supports container deltas for 10-70x more efficient bandwidth usage, has 3.5x smaller binaries, uses RAM and storage more conservatively, and focuses on atomicity and durability of container pulling.
+[BalenaEngine](https://github.com/balena-os/balena-engine) is balena's modified Docker daemon fork that allows the management and running of service images, containers, volumes, and networking. BalenaEngine supports container deltas for 10-70x more efficient bandwidth usage, has 3.5x smaller binaries, uses RAM and storage more conservatively, and focuses on atomicity and durability of container pulling.
 
 ### NetworkManager and Modem Manager
 
