@@ -23,6 +23,17 @@ environment before applying them to production devices.
 | `RESIN_OVERRIDE_LOCK` | Override existing update lock(s) if your app is stuck in an invalid state under an update lock | No | 0, 1 | 0 | 
 | `BALENA_HOST_SPLASH_IMAGE` | Define the PNG image to be used for the boot splash screen. Only supported by supervisor versions &gt;&#x3D; v12.3.0. | Yes | string |  | 
 | `BALENA_SUPERVISOR_HARDWARE_METRICS` | Enable / Disable reporting device metrics such as CPU usage for bandwidth conservation. Only supported by supervisor versions &gt;&#x3D; v12.8.0. | No | false, true | true | 
+| `RESIN_HOST_CONFIG_disable_splash` | Enable / Disable the splash screen to display image on boot. | Yes | 0, 1 | 1 | 
+| `RESIN_HOST_CONFIG_dtparam` | Define DT parameters for the default overlay. | Yes | string | &quot;i2c_arm&#x3D;on&quot;,&quot;spi&#x3D;on&quot;,&quot;audio&#x3D;on&quot; | 
+| `RESIN_HOST_CONFIG_dtoverlay` | Define DT overlays | Yes | string |  | 
+| `RESIN_HOST_CONFIG_enable_uart` | Enable / Disable UART | Yes | 0, 1 | 1 | 
+| `RESIN_HOST_CONFIG_gpu_mem` | Define device GPU memory in megabytes. | Yes | integer | 16 | 
+| `RESIN_HOST_CONFIG_gpio` | Allows GPIO pins to be set to specific modes and values at boot time. | Yes | string |  | 
+| `BALENA_HOST_CONFIG_hdmi_cvt` | Define a custom CVT mode for the HDMI | Yes | string |  | 
+| `BALENA_HOST_CONFIG_hdmi_force_hotplug` | Force the HDMI hotplug signal | Yes | 0, 1 | 0 | 
+| `BALENA_HOST_CONFIG_hdmi_group` | Define the HDMI output group | Yes | integer | 0 | 
+| `BALENA_HOST_CONFIG_hdmi_mode` | Define the HDMI output format | Yes | integer | 1 | 
+| `BALENA_HOST_CONFIG_display_rotate` | Define the rotation or flip of the display | Yes | string | 0 | 
 
 You can find more information on updating config.txt through configuration variables in our [Advanced Boot Configuration
 Guide](../../os/advanced.md#modifying-configtxt-using-configuration-variables). Check out the [configuration docs](../../../learn/manage/configuration.md) to learn how to set configuration variables via the dashboard, API, and our other clients.
