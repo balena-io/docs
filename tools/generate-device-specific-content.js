@@ -23,6 +23,7 @@ const TROUBLESHOOTING_DEST_FOLDER = '../pages/faq/troubleshooting/';
 const CONFIG_LIST_TEMPLATE_PATH = '../templates/config-list.md';
 const CONFIG_LIST_DEST_FOLDER =
 	'../pages/reference/supervisor/configuration-list/';
+const OS_DOWNLOAD_LIST_DEST_FILE = '../pages/reference/os/os-download-list.md';
 
 Handlebars.registerHelper('isImage', function (str) {
 	if (typeof str !== 'string') return false;
@@ -398,6 +399,100 @@ const generateESRSupportedDevicesPartial = async () => {
 };
 
 /**
+ * Builds a download link for the given device type and OS release.
+ * Returns null when no matching release exists.
+ */
+const getOsDownloadLink = (deviceTypeSlug, osVersion, developmentMode) => {
+	if (!osVersion) {
+		return null;
+	}
+	return (
+		`https://api.balena-cloud.com/download?deviceType=${deviceTypeSlug}` +
+		`&version=${encodeURIComponent(osVersion.raw_version)}&fileType=.zip` +
+		(developmentMode ? '&developmentMode=true' : '')
+	);
+};
+
+/**
+ * Escapes characters that would break a markdown table cell
+ */
+const escapeTableCell = (str) => String(str).replace(/\|/g, '\\|');
+
+/**
+ * Generates a markdown table listing the latest balenaOS release for every
+ * supported device type, with production and development download links.
+ */
+const generateOsDownloadListPage = async (deviceTypes) => {
+	const osVersionsByDeviceType = await balena.models.os.getAvailableOsVersions(
+		deviceTypes.map((deviceType) => deviceType.id),
+	);
+
+	const rows = [...deviceTypes]
+		.sort((a, b) => a.name.localeCompare(b.name))
+		.map((deviceType) => {
+			const osVersions = (osVersionsByDeviceType[deviceType.id] || []).filter(
+				(v) => v.osType !== 'esr',
+			);
+			const latestVersion = osVersions[0];
+			if (!latestVersion) {
+				return null;
+			}
+
+			// Older releases have separate prod/dev variants, newer ones are unified
+			const versionByVariant = osVersions
+				.filter((v) => v.strippedVersion === latestVersion.strippedVersion)
+				.reduce(
+					(acc, v) => ({ ...acc, [v.variant ? v.variant : 'unified']: v }),
+					{},
+				);
+			const prodLink = getOsDownloadLink(
+				deviceType.id,
+				versionByVariant['unified'] || versionByVariant['prod'],
+				false,
+			);
+			const devLink = getOsDownloadLink(
+				deviceType.id,
+				versionByVariant['unified'] || versionByVariant['dev'],
+				true,
+			);
+			if (!prodLink && !devLink) {
+				return null;
+			}
+
+			const name =
+				deviceType.id === 'raspberry-pi'
+					? 'Raspberry Pi (v1 and Zero)'
+					: deviceType.name;
+			const links = [
+				prodLink && `[Production](${prodLink})`,
+				devLink && `[Development](${devLink})`,
+			]
+				.filter(Boolean)
+				.join(' ');
+
+			return `| <img src="../../.gitbook/assets/dt-${deviceType.id}.svg" data-size="line"> ${escapeTableCell(name)} | balenaOS ${escapeTableCell(latestVersion.strippedVersion)} | ${escapeTableCell(deviceType.arch)} | ${links} |`;
+		})
+		.filter(Boolean);
+
+	const content = [
+		'---',
+		'title: balenaOS download list',
+		'excerpt: Download the latest balenaOS release for every supported device type',
+		'---',
+		'',
+		'# balenaOS download list',
+		'',
+		'| Device name | Deployment release | Architecture | Download |',
+		'| ----------- | ------------------ | ------------ | -------- |',
+		...rows,
+		'',
+	].join('\n');
+
+	await writeFile(path.join(__dirname, OS_DOWNLOAD_LIST_DEST_FILE), content);
+	console.log(`✅ Generated OS download list in ${OS_DOWNLOAD_LIST_DEST_FILE}`);
+};
+
+/**
  * This is where the script starts
  */
 (async () => {
@@ -417,4 +512,7 @@ const generateESRSupportedDevicesPartial = async () => {
 
 	// 5. ESR Supported Device Types partial
 	await generateESRSupportedDevicesPartial();
+
+	// 6. OS download list page
+	await generateOsDownloadListPage(deviceTypes);
 })();
