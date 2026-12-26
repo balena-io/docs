@@ -3,6 +3,16 @@
   "extends": [
     "github>balena-io/renovate-config"
   ],
+  "customDatasources": {
+    "balenaos-releases": {
+      "description": "Newest public, final balenaOS host release (ids only increase)",
+      "defaultRegistryUrlTemplate": "https://api.balena-cloud.com/v7/release?$select=id,created_at&$filter=is_final%20eq%20true%20and%20is_invalidated%20eq%20false%20and%20status%20eq%20%27success%27%20and%20belongs_to__application/is_host%20eq%20true%20and%20belongs_to__application/is_public%20eq%20true&$orderby=id%20desc&$top=1",
+      "format": "json",
+      "transformTemplates": [
+        "{\"releases\": [$.d.{\"version\": $string(id), \"releaseTimestamp\": created_at}]}"
+      ]
+    }
+  },
   "customManagers": [
     {
       "customType": "regex",
@@ -15,6 +25,17 @@
       ],
       "datasourceTemplate": "github-tags",
       "versioningTemplate": "semver-coerced"
+    },
+    {
+      "customType": "regex",
+      "description": "Track the newest balenaOS release so the OS download list is regenerated",
+      "managerFilePatterns": [
+        "config/balenaos-release.txt"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+id=(?<currentValue>\\d+)"
+      ],
+      "versioningTemplate": "regex:^(?<major>\\d+)$"
     }
   ],
   "packageRules": [
@@ -63,7 +84,34 @@
           "pages/reference/supervisor/configuration-list/**",
           "pages/SUMMARY.md",
           "pages/.gitbook/assets/dt-*",
-          "pages/.gitbook/includes/esr-supported-devices.md"
+          "pages/.gitbook/includes/esr-supported-devices.md",
+          "pages/reference/os/os-download-list.md"
+        ],
+        "executionMode": "update"
+      }
+    },
+    {
+      "description": "Regenerate the OS download list when a new balenaOS release ships",
+      "matchDatasources": [
+        "custom.balenaos-releases"
+      ],
+      "matchPackageNames": [
+        "balenaos-releases"
+      ],
+      "groupName": "balenaOS download list",
+      "automerge": true,
+      "maxMajorIncrement": 0,
+      "separateMultipleMajor": false,
+      "schedule": [
+        "* 5-6,17-18 * * *"
+      ],
+      "postUpgradeTasks": {
+        "commands": [
+          "npm install",
+          "npm run generate-device-specific-content"
+        ],
+        "fileFilters": [
+          "pages/reference/os/os-download-list.md"
         ],
         "executionMode": "update"
       }
