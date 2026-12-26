@@ -32,7 +32,7 @@
     "handlebars": "4.7.10",
     "husky": "9.1.7",
     "js-yaml": "5.6.0",
-    "renovate": "45.40.4"
+    "renovate": "45.49.4"
   },
   "versionist": {
     "publishedAt": "2026-01-19T09:56:20.015Z"
