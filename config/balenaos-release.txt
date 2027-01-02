@@ -1,0 +1,2 @@
+# renovate: datasource=custom.balenaos-releases depName=balenaos-releases
+id=4593908

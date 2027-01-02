@@ -211,6 +211,7 @@
   * [Wifi Adapters and Modems](reference/hardware/wifi-dongles.md)
 * [Host OS](reference/os/README.md)
   * [What is balenaOS?](reference/os/overview.md)
+  * [OS Download links](reference/os/os-download-list.md)
   * [Host OS Updates](reference/os/updates/README.md)
     * [Self-service updates](reference/os/updates/self-service.md)
     * [What happens during a balena host OS update?](reference/os/updates/update-process.md)
