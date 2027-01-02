@@ -5,14 +5,17 @@ excerpt: Locking updates to the release that is running on your balenaOS devices
 
 # Update locks
 
-There are **two independent locking mechanisms** on balenaOS devices, both using the same lock file path (`/tmp/balena/updates.lock`):
+There are **three independent locking mechanisms** on balenaOS devices. The first two use the same lock file path (`/tmp/balena/updates.lock`), the third uses `/tmp/balena/reboot.lock`:
 
-| Mechanism    | What it prevents                                                                                      | How it works                                                                             | Checked by      |
-| ------------ | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | --------------- |
-| **lockfile** | **Application updates** and **config-change reboots**. Supervisor will not kill/restart your services | Lock is "held" when the file **exists** (created with `O_EXCL` or the `lockfile` binary) | Supervisor      |
-| **flock**    | **Host OS update reboots** (e.g. `safe_reboot`, `hostapp-update`)                                     | Lock is held when a process holds an exclusive `flock()` on the file                     | Host OS scripts |
+| Mechanism       | What it prevents                                                                                      | How it works                                                                                          | Checked by      |
+| --------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | --------------- |
+| **lockfile**    | **Application updates** and **config-change reboots**. Supervisor will not kill/restart your services | Lock is "held" when `/tmp/balena/updates.lock` **exists** (created with `O_EXCL` or the `lockfile` binary) | Supervisor      |
+| **flock**       | **Host OS update reboots** (e.g. `safe_reboot`, `hostapp-update`)                                     | Lock is held when a process holds an exclusive `flock()` on `/tmp/balena/updates.lock`                | Host OS scripts |
+| **reboot lock** | **Host OS update reboots** only. Application updates still proceed\*                                  | Lock is held when a process holds an exclusive `flock()` on `/tmp/balena/reboot.lock`                 | Host OS scripts |
 
-During critical operations, both mechanisms can be used together for full protection against app updates, config-change reboots, **and** host OS update reboots.
+During critical operations, the lockfile and flock mechanisms can be used together for full protection against app updates, config-change reboots, **and** host OS update reboots.
+
+\* Use the reboot lock when application updates must be allowed while host OS update reboots must not, for example with the [`hand-over` update strategy](update-strategies.md#hand-over). Holding the flock on `/tmp/balena/updates.lock` requires the file to exist, which also blocks application updates, including the hand-over to a new release. See [Reboot lock](update-locking.md#reboot-lock-host-os-update-reboots-only) below.
 
 For details on the flock mechanism (host OS update reboots), see the [OS update locks documentation in meta-balena](https://github.com/balena-os/meta-balena/blob/master/README.md#os-update-locks).
 
@@ -100,3 +103,17 @@ The recommended way to do this is to use the 'Override the update lock ...' togg
 Also, you can programatically override locks one time by querying the `/v1/update` endpoint of the [Supervisor HTTP API](https://github.com/balena-io/docs/blob/main/pages/reference/supervisor/supervisor-api/README.md), with `{ "force": true }` as body. Note that this will not set the lock override config var.
 
 Please note that setting the override is a one-time action. Locks set previously are deleted upon setting the config var, and will need to be recreated.
+
+## Reboot lock (host OS update reboots only)
+
+On devices running balenaOS <version> and newer, a service can delay the reboot at the end of a host OS update without blocking application updates. To do so, a process in the service holds an exclusive `flock()` on `/tmp/balena/reboot.lock`. The host OS waits until the lock is released before rebooting. The Supervisor does not check this file, so application updates, including [`hand-over`](update-strategies.md#hand-over) updates, still proceed.
+
+Only a held `flock()` counts: the existence of the file alone does not delay the reboot. The lock is released when the holding process exits or is killed, so a crashed service cannot leave a stale lock behind.
+
+```shell
+exec {FD}>/tmp/balena/reboot.lock
+flock -x $FD || exit 1
+# ... critical section: host OS update reboots wait, application updates proceed ...
+exec {FD}>&-
+```
+
